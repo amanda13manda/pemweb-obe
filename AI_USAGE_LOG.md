@@ -147,3 +147,16 @@ Digunakan sebagai dokumentasi hasil praktikum.
 * **Pengujian Relasi & Index di Client Database:** Memverifikasi struktur tabel, *Primary Key*, *Foreign Key*, dan indeks langsung pada HeidiSQL dan MySQL Workbench.
 * **Pengujian API & Prepared Statements:** Memastikan endpoint API (`api/tamu.php`) dapat mengembalikan respons JSON secara dinamis sesuai filter tanpa ada celah manipulasi string SQL.
 * **Penyimpanan Commit:** Memastikan perubahan struktur basis data, file `.env.example`, dan dokumentasi ERD tercatat dengan rapi di repositori Git lokal.
+---
+
+## Pertemuan 11 - CRUD FULL-STACK, VALIDASI, DAN ERROR HANDLING
+* **Tanggal:** 11 November 2026
+
+### 1. Analisis Kebutuhan
+* **Endpoint CRUD Lengkap & Pagination:** Membantu merancang arsitektur metode `GET` (dengan parameter `LIMIT` dan `OFFSET`), `POST`, `PUT/PATCH`, dan `DELETE` pada `api/tamu.php` menggunakan *Prepared Statements*.
+* **Error Handling Boundary:** Merumuskan penerapan blok `try/catch` (`Throwable` dan `JsonException`) untuk mengamankan API dari kebocoran pesan galat internal dengan respons generik (`500`).
+* **Integrasi Frontend Asinkron:** Membantu menyusun fungsi `tambahTamuKeDatabase()` dan `hapusTamuDariDatabase()` di `js/app.js` agar terhubung langsung dengan endpoint PHP dan memperbarui tampilan DOM secara dinamis.
+
+### 2. Verifikasi dan Pengujian
+* **Pengujian Test Matrix (Valid & Invalid):** Memverifikasi langsung kode status HTTP melalui Browser Console dan DevTools Network (`200 OK` untuk Read, `201 Created` untuk Create valid, `422 Unprocessable Entity` untuk input `jumlah_pax` tidak valid, dan `404 Not Found` untuk penghapusan ID `9999` yang tidak ada).
+* **Penyimpanan Commit:** Memastikan seluruh pembaruan backend (`api/tamu.php`), frontend (`js/app.js`), dan dokumentasi tercatat rapi di repositori Git lokal.

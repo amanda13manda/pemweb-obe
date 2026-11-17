@@ -126,8 +126,15 @@ function renderItems(items) {
     detailBtn.textContent = 'Detail Tamu';
     detailBtn.dataset.detail = item.id;
     detailBtn.style.cssText = 'margin-top: 10px; padding: 5px 10px; background: #003366; color: #fff; border: none; border-radius: 4px; cursor: pointer; display: block;';
-
-    article.append(title, info, detailDiv, detailBtn);
+    
+    // Tombol Hapus Tamu (Delete Integration)
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.textContent = 'Hapus Tamu';
+    deleteBtn.dataset.deleteid = item.id;
+    deleteBtn.style.cssText = 'margin-top: 5px; padding: 5px 10px; background: #d9534f; color: #fff; border: none; border-radius: 4px; cursor: pointer; display: block;';
+    
+    article.append(title, info, detailDiv, detailBtn, deleteBtn);
     daftar.append(article);
   }
 }
@@ -287,29 +294,102 @@ if (formRsvp) {
         }
 
         if (formStatus) {
-            formStatus.textContent = 'Data valid dan sukses! (Berhasil ditambahkan ke daftar)';
+            formStatus.textContent = 'Menyimpan data ke server...';
             formStatus.style.color = '#3c763d';
             formStatus.style.backgroundColor = '#dff0d8';
         }
 
-        addDataBaru(data.get('nama_instansi'), data.get('nama_delegasi'), Number(data.get('jumlah_hadir')), data.get('status_kehadiran'));
-    });
+        // Panggil fungsi kirim ke database via API POST
+        tambahTamuKeDatabase(
+            data.get('nama_instansi'), 
+            data.get('nama_delegasi'), 
+            Number(data.get('jumlah_hadir')), 
+            data.get('status_kehadiran')
+        );
+    })
 }
 
-function addDataBaru(instansi, delegasi, jumlah, status) {
-    const newDataItem = {
-        id: dataTamuUndangan.length + 1,
-        instansi: instansi,
-        delegasi: delegasi,
-        jumlah_pax: jumlah,
-        status_kehadiran: status,
-        nama_kategori: 'Undangan Umum'
-    };
-    dataTamuUndangan.unshift(newDataItem); // Masukkan ke urutan paling atas
-    renderItems(dataTamuUndangan.slice(0, currentLimit));
+// Ganti fungsi addDataBaru yang lama dengan fungsi asynchronous:
+async function tambahTamuKeDatabase(instansi, delegasi, jumlah, status) {
+    try {
+        // Karena di database kita butuh kategori_id (misal default kategori 3 = Undangan Umum)
+        const payload = {
+            kategori_id: 3, 
+            instansi: instansi,
+            delegasi: delegasi,
+            jumlah_pax: jumlah,
+            status_kehadiran: status
+        };
+
+        const response = await fetch('./api/tamu.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Gagal menyimpan data ke database');
+        }
+
+        if (formStatus) {
+            formStatus.textContent = 'Sukses! ' + result.message;
+            formStatus.style.color = '#3c763d';
+            formStatus.style.backgroundColor = '#dff0d8';
+        }
+
+        // Reset form dan muat ulang data terbaru dari server
+        formRsvp.reset();
+        loadTamuData(); 
+
+    } catch (error) {
+        console.error("Error POST:", error);
+        if (formStatus) {
+            formStatus.textContent = 'Gagal menyimpan: ' + error.message;
+            formStatus.style.color = '#d9534f';
+            formStatus.style.backgroundColor = '#fdf7f7';
+        }
+    }
 }
 
 // Inisialisasi pemuatan data dari server saat halaman pertama kali dimuat
 document.addEventListener('DOMContentLoaded', () => {
     loadTamuData();
 });
+
+async function hapusTamuDariDatabase(id) {
+    if (!confirm('Apakah Anda yakin ingin menghapus data tamu ini dari database?')) return;
+
+    try {
+        const response = await fetch(`./api/tamu.php?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.status === 204) {
+            alert('Data tamu berhasil dihapus!');
+            loadTamuData(); // Sinkronisasi ulang tampilan tabel
+            return;
+        }
+
+        const result = await response.json();
+        alert('Gagal menghapus: ' + (result.error || 'Terjadi kesalahan'));
+    } catch (error) {
+        console.error("Error DELETE:", error);
+    }
+}
+
+// Event Delegation untuk tombol Hapus pada daftar tamu
+if (daftar) {
+    daftar.addEventListener('click', (event) => {
+        const deleteButton = event.target.closest('[data-deleteid]');
+        if (deleteButton) {
+            const idTamu = deleteButton.dataset.deleteid;
+            hapusTamuDariDatabase(idTamu);
+        }
+    });
+}

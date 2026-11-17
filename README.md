@@ -179,3 +179,21 @@ Sistem pada aplikasi ini menggunakan 3 interaksi utama berbasis DOM Events:
 4. **Proteksi Prepared Statement:**
    - Menerapkan query terparameterisasi (*Prepared Statements*) pada endpoint API `api/tamu.php` untuk memisahkan logika SQL dari data input pengguna, sehingga mencegah celah keamanan **SQL Injection**.
 ---
+## Dokumentasi CRUD Full-Stack & Error Handling (Pertemuan 11)
+
+- **Endpoint / Source:** `api/tamu.php` & `js/app.js`
+- **HTTP Method:** `GET`, `POST`, `PUT`, `PATCH`, `DELETE`
+- **Format Data:** `JSON` (Consistent Response Envelope)
+
+### Implementasi CRUD Full-Stack & Keamanan:
+1. **Operasi Read, Search & Pagination (`GET`):**
+   - Mendukung pengambilan daftar tamu beserta relasi kategori dari database MySQL, pencarian dinamis (`q`), serta pembatasan jumlah data (`LIMIT` & `OFFSET`) menggunakan *Prepared Statements*.
+2. **Operasi Create (`POST`) & Validasi Input:**
+   - Menerima payload JSON dari form RSVP secara asinkron, melakukan validasi *server-side* (wajib diisi, panjang karakter maksimal 100, minimal `jumlah_pax` 1 dengan respons error `422 Unprocessable Entity`), dan menyimpan data ke database (`201 Created`).
+3. **Operasi Update (`PUT`/`PATCH`) & Delete (`DELETE`):**
+   - Melakukan validasi parameter ID (`400`) serta pemeriksaan keberadaan data (*existence check*) sebelum pembaruan atau penghapusan, dengan mengembalikan status `404 Not Found` apabila ID tidak terdaftar.
+4. **Error Handling Boundary (`try/catch`):**
+   - Membungkus alur utama API dengan blok `try/catch` (`JsonException` dan `Throwable`) untuk mencegah kebocoran *stack trace* maupun kredensial database, serta mengembalikan pesan generik aman dengan status `500 Internal Server Error`.
+5. **Integrasi Frontend (`app.js`):**
+   - Menghubungkan form RSVP, pemuatan daftar kartu tamu, filter/pencarian, dan penghapusan data (dengan konfirmasi `confirm()`) langsung ke API backend menggunakan `fetch()` dan `async/await`.
+   

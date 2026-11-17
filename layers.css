@@ -1,0 +1,97 @@
+/* layers.css - tambahan untuk sistem layer undangan.
+   Dimuat setelah style.css supaya bisa menimpa kalau perlu. */
+
+/* hanya satu layer yang tampil */
+.layer[hidden] {
+    display: none;
+}
+
+.layer.is-active {
+    animation: layer-masuk 0.45s ease both;
+}
+
+@keyframes layer-masuk {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* cover (layer 1) memenuhi layar */
+#layer-1 .section-full {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* tombol open invitation versi <button> */
+button.btn-open-invitation {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+/* bar menu di atas layer 2 & 3 */
+.layer-topbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.9rem 1.2rem 0;
+}
+
+.topbar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    max-width: 100%;
+}
+
+.topbar-btn {
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--blue-accent, #1f3a6e);
+    background: transparent;
+    color: var(--blue-accent, #1f3a6e);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.topbar-btn:hover,
+.topbar-btn:focus-visible {
+    background: var(--blue-accent, #1f3a6e);
+    color: #fff;
+}
+
+.topbar-btn:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: 2px;
+}
+
+.topbar-btn-theme {
+    border-style: dashed;
+}
+
+/* tombol lanjut di bawah rundown */
+.layer-action {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+/* pesan error form (dulunya inline style) */
+.form-error {
+    color: #d9534f;
+    font-size: 0.85em;
+    display: block;
+    margin-top: 4px;
+}
+
+/* di HP, menu rata tengah biar nggak mepet */
+@media (max-width: 40rem) {
+    .layer-topbar { justify-content: center; }
+    .topbar-nav   { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layer.is-active { animation: none; }
+}
