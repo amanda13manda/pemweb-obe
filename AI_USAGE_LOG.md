@@ -160,3 +160,17 @@ Digunakan sebagai dokumentasi hasil praktikum.
 ### 2. Verifikasi dan Pengujian
 * **Pengujian Test Matrix (Valid & Invalid):** Memverifikasi langsung kode status HTTP melalui Browser Console dan DevTools Network (`200 OK` untuk Read, `201 Created` untuk Create valid, `422 Unprocessable Entity` untuk input `jumlah_pax` tidak valid, dan `404 Not Found` untuk penghapusan ID `9999` yang tidak ada).
 * **Penyimpanan Commit:** Memastikan seluruh pembaruan backend (`api/tamu.php`), frontend (`js/app.js`), dan dokumentasi tercatat rapi di repositori Git lokal.
+---
+
+## Pertemuan 12 - AUTHENTICATION, SESSION MANAGEMENT, DAN ROLE-BASED ACCESS CONTROL (RBAC)
+* **Tanggal:** 28 November 2026
+
+### 1. Analisis Kebutuhan
+* **Alur Autentikasi & Keamanan Sesi:** Membantu memetakan konfigurasi cookie sesi (`HttpOnly`, `SameSite=Lax`, `Secure`), penggunaan `session_regenerate_id(true)` saat login, serta pembersihan sesi dan cookie saat logout (`POST`) pada `api/auth.php` dan `api/_inti.php`.
+* **Endpoint Profil Terproteksi (`/api/me.php`):** Merumuskan endpoint `GET /api/me.php` yang dilindungi `wajibLogin()` untuk mengembalikan data profil pengguna aktif tanpa menyertakan `password_hash`.
+* **Proteksi Endpoint & RBAC:** Membantu memetakan penerapan helper `wajibLogin()` (`401`) dan `wajibPeran()` (`403`) pada endpoint `api/tamu.php` dan `api/kegiatan.php` untuk peran `admin`, `petugas`, dan `viewer`, serta menyusun perbandingan alur autentikasi berbasis *Session* (stateful) dan *JWT* (stateless).
+
+### 2. Verifikasi dan Pengujian
+* **Pengujian Hashing & Kredensial:** Memverifikasi hasil *seeding* akun (`admin`, `petugas`, `viewer`) pada tabel `users` di database `pemweb_obe` untuk memastikan kolom `password_hash` tersimpan dalam bentuk terenkripsi.
+* **Pengujian Perbedaan Status `401` dan `403`:** Memverifikasi langsung melalui *Browser*, *DevTools Network*, dan *DevTools Console* bahwa akses tanpa login ke `/api/me.php` maupun `api/tamu.php` menghasilkan `401` (`BELUM_LOGIN`), sedangkan permintaan `DELETE` oleh akun `viewer` ditolak server dengan status `403` (`AKSES_DITOLAK`).
+* **Penyimpanan Commit:** Memastikan seluruh pembaruan backend (`api/auth.php`, `api/_inti.php`, `api/me.php`, `api/tamu.php`, `api/kegiatan.php`), *seed script*, dan dokumentasi tercatat rapi di repositori Git lokal.

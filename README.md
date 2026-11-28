@@ -196,4 +196,24 @@ Sistem pada aplikasi ini menggunakan 3 interaksi utama berbasis DOM Events:
    - Membungkus alur utama API dengan blok `try/catch` (`JsonException` dan `Throwable`) untuk mencegah kebocoran *stack trace* maupun kredensial database, serta mengembalikan pesan generik aman dengan status `500 Internal Server Error`.
 5. **Integrasi Frontend (`app.js`):**
    - Menghubungkan form RSVP, pemuatan daftar kartu tamu, filter/pencarian, dan penghapusan data (dengan konfirmasi `confirm()`) langsung ke API backend menggunakan `fetch()` dan `async/await`.
-   
+---
+
+## Dokumentasi Authentication & Authorization (Pertemuan 12)
+
+- **Endpoint / Source:** `api/auth.php`, `api/_inti.php`, `api/me.php`, `api/tamu.php`, `api/kegiatan.php`, `data/seed_users.php` & `js/admin.js`
+- **HTTP Method:** `GET`, `POST`, `PUT`, `DELETE`
+- **Format Data:** `JSON` & PHP Session Cookie (`HttpOnly`, `SameSite=Lax`)
+
+### Implementasi Authentication, Session & RBAC:
+1. **Password Hashing & Account Seeding (`data/seed_users.php`):**
+   - Menyediakan skrip *seeding* CLI untuk menginisialisasi akun pengguna dengan peran berbeda (`admin`, `petugas`, `viewer`) serta menyimpan kata sandi secara aman menggunakan `password_hash(..., PASSWORD_DEFAULT)`.
+2. **Autentikasi Login, Logout & Profil (`api/auth.php` & `api/me.php`):**
+   - Menangani proses login melalui pencarian email dan verifikasi kata sandi dengan `password_verify()`, dilanjutkan regenerasi ID sesi (`session_regenerate_id(true)`) untuk mencegah *session fixation*.
+   - Menyediakan endpoint `GET /api/me.php` untuk mengambil profil pengguna aktif (`id`, `nama`, `email`, `role`) tanpa mengekspos kolom `password_hash`.
+   - Menangani logout berbasis `POST` dengan mengosongkan `$_SESSION`, menghapus cookie sesi, dan memanggil `session_destroy()`.
+3. **Konfigurasi Session & Middleware Otorisasi (`api/_inti.php`):**
+   - Mengonfigurasi parameter cookie sesi (`HttpOnly`, `SameSite=Lax`, dan `Secure` saat HTTPS) sebelum memanggil `session_start()`.
+   - Menerapkan fungsi helper `wajibLogin()` (mengembalikan `401 BELUM_LOGIN`) dan `wajibPeran([...])` (mengembalikan `403 AKSES_DITOLAK`) untuk menegakkan kontrol akses berbasis peran (*Role-Based Access Control*) di sisi server.
+4. **Proteksi Endpoint & Penyesuaian Antarmuka (`api/tamu.php`, `api/kegiatan.php` & `js/admin.js`):**
+   - Membatasi operasi `POST` dan `DELETE` kegiatan/tamu hanya untuk peran `admin`, mengizinkan pembaruan data tamu (`PUT`) bagi `admin` dan `petugas`, serta membatasi peran `viewer` pada akses baca (`GET`).
+   - Menyesuaikan visibilitas tombol aksi di frontend sesuai peran aktif tanpa mengandalkan penyembunyian UI sebagai satu-satunya mekanisme keamanan.

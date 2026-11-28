@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Undangan digital dan presensi kegiatan Seminar HMTK berbasis QR Code">
+    <meta name="description" content="Undangan digital dan presensi kegiatan HMTK berbasis QR Code">
     <title>Undangan HMTK</title>
     <link rel="stylesheet" href="style.css?v=4">
-    <link rel="stylesheet" href="layers.css?v=1">
+    <link rel="stylesheet" href="layers.css?v=7">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,12 @@
         <!-- ================= LAYER 1: BERANDA / COVER ================= -->
         <div class="layer is-active" id="layer-1" data-layer="1">
             <header class="section-full bg-blue">
+
+                <!-- tombol admin di pojok kanan atas beranda. Disembunyikan kalau halaman dibuka dari link undangan (?u=...) -->
+                <div class="beranda-topbar">
+                    <button type="button" id="btn-tambah-undangan" class="topbar-btn topbar-btn-solid" data-goto="layer-admin" hidden>+ Undangan</button>
+                </div>
+
                 <div class="content-center hero-content">
                     <h1 class="title-fineday">Undangan HMTK</h1>
 
@@ -37,6 +43,9 @@
                     </div>
 
                     <button type="button" class="btn-open-invitation" data-goto="layer-2">Open Invitation</button>
+
+                    <!-- muncul kalau kode undangan di link salah -->
+                    <p id="undangan-status" class="undangan-status" role="alert" hidden></p>
                 </div>
             </header>
         </div>
@@ -44,7 +53,6 @@
         <!-- ================= LAYER 2: INFORMASI KEGIATAN + RUNDOWN ================= -->
         <div class="layer" id="layer-2" data-layer="2" hidden>
 
-            <!-- Menu navigasi dipindah ke sini (pojok kanan atas) -->
             <div class="layer-topbar bg-creme">
                 <nav class="topbar-nav" aria-label="Menu undangan">
                     <button type="button" class="topbar-btn" data-goto="layer-1">Beranda</button>
@@ -64,24 +72,24 @@
                     <div class="ticket-box">
                         <p>
                             Dengan hormat,<br>
-                            Kami mengundang rekan-rekan untuk hadir di Seminar HMTK yang akan dilaksanakan pada:
+                            Kami mengundang rekan-rekan untuk hadir di <span id="nama-kegiatan">Seminar HMTK</span> yang akan dilaksanakan pada:
                         </p>
                     </div>
 
                     <div class="info-grid-cards">
                         <div class="card-outline">
                             <h3 class="card-head-gold">Hari/Tanggal</h3>
-                            <p class="card-desc-blue">Minggu, 13 September 2026</p>
+                            <p class="card-desc-blue" id="info-tanggal">Minggu, 13 September 2026</p>
                             <span class="ribbon-decor" aria-hidden="true">🎗️</span>
                         </div>
                         <div class="card-outline">
                             <h3 class="card-head-gold">Waktu</h3>
-                            <p class="card-desc-blue">09.00 WITA – Selesai</p>
+                            <p class="card-desc-blue" id="info-waktu">09.00 WITA – Selesai</p>
                             <span class="ribbon-decor" aria-hidden="true">🎗️</span>
                         </div>
                         <div class="card-outline">
                             <h3 class="card-head-gold">Tempat</h3>
-                            <p class="card-desc-blue">Ruangan Auditorium Lt. 4 Gedung Rektorat UBT</p>
+                            <p class="card-desc-blue" id="info-tempat">Ruangan Auditorium Lt. 4 Gedung Rektorat UBT</p>
                             <span class="ribbon-decor" aria-hidden="true">🎗️</span>
                         </div>
                     </div>
@@ -93,7 +101,7 @@
                 <div class="content-center">
                     <h2 class="title-cooper-creme">RUNDOWN</h2>
 
-                    <div class="rundown-table">
+                    <div class="rundown-table" id="tabel-rundown">
                         <div class="r-row">
                             <div class="r-cell head-gold width-time">Waktu</div>
                             <div class="r-cell head-gold width-event">Acara</div>
@@ -112,7 +120,6 @@
                         </div>
                     </div>
 
-                    <!-- Tombol lanjut ke layer 3 -->
                     <div class="layer-action">
                         <button type="button" class="btn-open-invitation" data-goto="layer-3">Konfirmasi Kehadiran</button>
                     </div>
@@ -160,6 +167,7 @@
                                 <option value="">-- Pilih Status --</option>
                                 <option value="Akan Hadir">Akan Hadir</option>
                                 <option value="Berhalangan">Berhalangan</option>
+                                <option value="Tentatif">Tentatif</option>
                             </select>
                             <span class="error form-error" id="error-status_kehadiran"></span>
                         </div>
@@ -168,42 +176,6 @@
                     </form>
 
                     <div id="form-status" role="status" aria-live="polite" style="margin-top: 15px; font-weight: bold; padding: 10px; border-radius: 4px;"></div>
-                </div>
-            </section>
-
-            <!-- Daftar tamu -->
-            <section id="interaktif-tamu" class="section-full bg-creme">
-                <div class="content-center">
-                    <h2 class="title-cooper-blue">DAFTAR TAMU TERKONFIRMASI</h2>
-
-                    <div class="toolbar" aria-label="Filter status kehadiran" style="margin-bottom: 20px;">
-                        <button type="button" data-filter="Semua" class="btn-filter">Semua</button>
-                        <button type="button" data-filter="Akan Hadir" class="btn-filter">Akan Hadir</button>
-                        <button type="button" data-filter="Berhalangan" class="btn-filter">Berhalangan</button>
-                    </div>
-
-                    <div class="search-container" style="margin-bottom: 20px;">
-                        <label for="search" style="display: block; margin-bottom: 5px; font-weight: bold;">Cari Tamu/Instansi: </label>
-                        <input id="search" type="search" placeholder="Ketik nama delegasi atau instansi..." style="padding: 10px; width: 100%; max-width: 400px; border-radius: 5px; border: 1px solid #ccc;">
-                    </div>
-
-                    <div style="margin: 10px 0; text-align: center;">
-                        <label for="limit-select" style="font-size: 0.8rem; font-weight: bold; color: var(--blue-accent);">Tampilkan per halaman: </label>
-                        <select id="limit-select" style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--blue-box); background: #fff; font-family: inherit;">
-                            <option value="5">5</option>
-                            <option value="10">10</option>
-                            <option value="20">20</option>
-                        </select>
-                    </div>
-
-                    <!-- Status API: loading / error -->
-                    <div id="api-status-box" style="margin-bottom: 15px; text-align: center; font-weight: bold; padding: 10px; border-radius: 6px; display: none;"></div>
-                    <div id="retry-container" style="text-align: center; margin-bottom: 15px; display: none;">
-                        <button id="btn-retry" type="button" class="btn-submit-gold" style="margin-top: 0; padding: 0.4rem 1.2rem;">Coba Lagi</button>
-                    </div>
-
-                    <!-- Daftar kartu tamu dirender lewat JavaScript -->
-                    <section id="daftar-alat" aria-live="polite" class="grid-container" style="display: grid; gap: 15px; margin-bottom: 20px;"></section>
                 </div>
             </section>
 
@@ -222,11 +194,271 @@
             </section>
         </div>
 
+        <!-- ================= LAYER ADMIN: BUAT UNDANGAN, KALENDER, KELOLA RSVP ================= -->
+        <div class="layer" id="layer-admin" data-layer="admin" hidden>
+
+            <div class="layer-topbar bg-creme">
+                <nav class="topbar-nav" aria-label="Menu admin">
+                    <button type="button" class="topbar-btn" data-goto="layer-1">Beranda</button>
+                </nav>
+            </div>
+
+            <section class="section-full bg-creme">
+                <div class="content-center content-admin">
+                    <h2 class="title-cooper-blue">HALAMAN ADMIN</h2>
+
+                    <!-- Blok Login Panitia / Admin (tampil saat belum login) -->
+                    <section id="blok-login-admin" aria-label="Login admin">
+                        <p class="admin-catatan">Silakan login menggunakan akun panitia/admin untuk mengakses panel pengelolaan.</p>
+                        <p id="login-status" class="status-pesan" role="status" aria-live="polite"></p>
+
+                        <form id="form-login-admin" class="rsvp-form" novalidate>
+                            <div class="form-group-line">
+                                <label for="login-email">EMAIL</label>
+                                <input type="email" id="login-email" name="email" autocomplete="username" aria-describedby="err-login-email">
+                                <span class="error form-error" id="err-login-email"></span>
+                            </div>
+
+                            <div class="form-group-line">
+                                <label for="login-password">PASSWORD</label>
+                                <input type="password" id="login-password" name="password" autocomplete="current-password" aria-describedby="err-login-password">
+                                <span class="error form-error" id="err-login-password"></span>
+                            </div>
+
+                            <div class="baris-aksi">
+                                <button type="submit" class="btn-submit-gold" id="btn-login-submit">Masuk</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- Konten Panel Admin (tampil setelah login) -->
+                    <div id="konten-admin-terautentikasi" hidden>
+                        <div class="baris-aksi" id="info-sesi-admin">
+                            <span id="label-user-aktif"></span>
+                            <button type="button" class="topbar-btn" id="btn-logout-admin">Logout</button>
+                        </div>
+
+                        <nav class="tab-admin" aria-label="Menu halaman admin">
+                            <button type="button" class="topbar-btn" data-tab="panel-buat" aria-pressed="true">Buat Undangan</button>
+                            <button type="button" class="topbar-btn" data-tab="panel-daftar" aria-pressed="false">Daftar Undangan</button>
+                            <button type="button" class="topbar-btn" data-tab="panel-kalender" aria-pressed="false">Kalender Kegiatan</button>
+                            <button type="button" class="topbar-btn" data-tab="panel-rsvp" aria-pressed="false">Kelola RSVP</button>
+                        </nav>
+
+                        <p id="admin-status" class="status-pesan" role="status" aria-live="polite"></p>
+
+                        <!-- Panel 1: buat / edit undangan -->
+                        <div class="panel-admin" id="panel-buat">
+                            <h3 id="judul-form-undangan">Buat Undangan Baru</h3>
+
+                            <form id="form-undangan" class="rsvp-form" novalidate>
+                                <input type="hidden" name="id">
+
+                                <div class="form-group-line">
+                                    <label for="u-nama_tamu">NAMA TAMU UNDANGAN</label>
+                                    <input type="text" id="u-nama_tamu" name="nama_tamu" aria-describedby="err-u-nama_tamu">
+                                    <span class="error form-error" id="err-u-nama_tamu"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="u-nama_kegiatan">NAMA KEGIATAN</label>
+                                    <input type="text" id="u-nama_kegiatan" name="nama_kegiatan" aria-describedby="err-u-nama_kegiatan">
+                                    <span class="error form-error" id="err-u-nama_kegiatan"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="u-tanggal">HARI / TANGGAL</label>
+                                    <input type="date" id="u-tanggal" name="tanggal" aria-describedby="err-u-tanggal">
+                                    <span class="error form-error" id="err-u-tanggal"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="u-waktu_mulai">JAM MULAI (WITA)</label>
+                                    <input type="time" id="u-waktu_mulai" name="waktu_mulai" aria-describedby="err-u-waktu_mulai">
+                                    <span class="error form-error" id="err-u-waktu_mulai"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="u-waktu_selesai">JAM SELESAI (boleh dikosongkan)</label>
+                                    <input type="time" id="u-waktu_selesai" name="waktu_selesai" aria-describedby="err-u-waktu_selesai">
+                                    <span class="error form-error" id="err-u-waktu_selesai"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="u-tempat">TEMPAT</label>
+                                    <input type="text" id="u-tempat" name="tempat" aria-describedby="err-u-tempat">
+                                    <span class="error form-error" id="err-u-tempat"></span>
+                                </div>
+
+                                <fieldset class="fieldset-rundown">
+                                    <legend>RUNDOWN ACARA</legend>
+                                    <div id="rundown-input"></div>
+                                    <span class="error form-error" id="err-u-rundown"></span>
+                                    <button type="button" class="topbar-btn" id="btn-tambah-baris">+ Tambah Baris</button>
+                                </fieldset>
+
+                                <div class="baris-aksi">
+                                    <button type="submit" class="btn-submit-gold" id="btn-simpan-undangan">Simpan Undangan</button>
+                                    <button type="button" class="topbar-btn" id="btn-kosongkan">Kosongkan Form</button>
+                                    <button type="button" class="topbar-btn" id="btn-batal-edit" hidden>Batal Edit</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Panel 2: daftar undangan -->
+                        <div class="panel-admin" id="panel-daftar" hidden>
+                            <h3>Daftar Undangan</h3>
+                            <div id="daftar-undangan" class="grid-admin"></div>
+                        </div>
+
+                        <!-- Panel 3: kalender kegiatan -->
+                        <div class="panel-admin" id="panel-kalender" hidden>
+                            <h3>Kalender Kegiatan HMTK</h3>
+
+                            <div class="kal-kontrol">
+                                <button type="button" class="topbar-btn" id="btn-bulan-lalu" aria-label="Bulan sebelumnya">&larr;</button>
+                                <strong id="label-bulan" aria-live="polite"></strong>
+                                <button type="button" class="topbar-btn" id="btn-bulan-depan" aria-label="Bulan berikutnya">&rarr;</button>
+                            </div>
+
+                            <div id="grid-kalender" class="kal-grid"></div>
+                            <p class="admin-catatan">Tanggal yang diberi warna berarti ada kegiatan. Klik tanggalnya untuk menambah kegiatan baru.</p>
+
+                            <form id="form-kalender" class="rsvp-form" novalidate>
+                                <input type="hidden" name="id">
+
+                                <div class="form-group-line">
+                                    <label for="k-judul">NAMA KEGIATAN</label>
+                                    <input type="text" id="k-judul" name="judul" aria-describedby="err-k-judul">
+                                    <span class="error form-error" id="err-k-judul"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="k-tanggal">TANGGAL</label>
+                                    <input type="date" id="k-tanggal" name="tanggal" aria-describedby="err-k-tanggal">
+                                    <span class="error form-error" id="err-k-tanggal"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="k-keterangan">KETERANGAN (boleh dikosongkan)</label>
+                                    <input type="text" id="k-keterangan" name="keterangan" aria-describedby="err-k-keterangan">
+                                    <span class="error form-error" id="err-k-keterangan"></span>
+                                </div>
+
+                                <div class="baris-aksi">
+                                    <button type="submit" class="btn-submit-gold" id="btn-simpan-kalender">Simpan Kegiatan</button>
+                                    <button type="button" class="topbar-btn" id="btn-batal-kalender" hidden>Batal Edit</button>
+                                </div>
+                            </form>
+
+                            <h3>Kegiatan di bulan ini</h3>
+                            <div id="daftar-kalender" class="grid-admin"></div>
+                        </div>
+
+                        <!-- Panel 4: kelola RSVP -->
+                        <div class="panel-admin" id="panel-rsvp" hidden>
+                            <h3>Kelola RSVP Tamu</h3>
+
+                            <div class="filter-rsvp">
+                                <div>
+                                    <label for="filter-kegiatan">Kegiatan</label>
+                                    <select id="filter-kegiatan"></select>
+                                </div>
+                                <div>
+                                    <label for="filter-status">Status</label>
+                                    <select id="filter-status">
+                                        <option value="">Semua status</option>
+                                        <option value="Akan Hadir">Akan Hadir</option>
+                                        <option value="Berhalangan">Berhalangan</option>
+                                        <option value="Tentatif">Tentatif</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="cari-rsvp">Cari nama / instansi</label>
+                                    <input type="search" id="cari-rsvp" placeholder="Ketik untuk mencari...">
+                                </div>
+                            </div>
+
+                            <div class="tabel-bungkus">
+                                <table class="tabel-admin">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Instansi</th>
+                                            <th scope="col">Delegasi</th>
+                                            <th scope="col">Pax</th>
+                                            <th scope="col">Kategori</th>
+                                            <th scope="col">Kegiatan</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="badan-rsvp"></tbody>
+                                </table>
+                            </div>
+
+                            <p id="ringkasan-rsvp" class="ringkasan-halaman" aria-live="polite"></p>
+
+                            <div class="paging">
+                                <button type="button" id="btn-prev-rsvp" class="topbar-btn" disabled>&larr; Sebelumnya</button>
+                                <span id="info-rsvp">Halaman 1 dari 1</span>
+                                <button type="button" id="btn-next-rsvp" class="topbar-btn" disabled>Berikutnya &rarr;</button>
+                            </div>
+
+                            <!-- form edit muncul kalau tombol Edit diklik -->
+                            <form id="form-rsvp-edit" class="rsvp-form" novalidate hidden>
+                                <h3>Ubah Data Tamu</h3>
+                                <input type="hidden" name="id">
+
+                                <div class="form-group-line">
+                                    <label for="r-instansi">ASAL INSTANSI / HIMPUNAN</label>
+                                    <input type="text" id="r-instansi" name="instansi" aria-describedby="err-r-instansi">
+                                    <span class="error form-error" id="err-r-instansi"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="r-delegasi">NAMA DELEGASI</label>
+                                    <input type="text" id="r-delegasi" name="delegasi" aria-describedby="err-r-delegasi">
+                                    <span class="error form-error" id="err-r-delegasi"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="r-jumlah_pax">JUMLAH YANG HADIR</label>
+                                    <input type="number" id="r-jumlah_pax" name="jumlah_pax" min="1" max="5" aria-describedby="err-r-jumlah_pax">
+                                    <span class="error form-error" id="err-r-jumlah_pax"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="r-kategori_id">KATEGORI TAMU</label>
+                                    <select id="r-kategori_id" name="kategori_id" aria-describedby="err-r-kategori_id"></select>
+                                    <span class="error form-error" id="err-r-kategori_id"></span>
+                                </div>
+
+                                <div class="form-group-line">
+                                    <label for="r-status_kehadiran">STATUS KEHADIRAN</label>
+                                    <select id="r-status_kehadiran" name="status_kehadiran" aria-describedby="err-r-status_kehadiran">
+                                        <option value="Akan Hadir">Akan Hadir</option>
+                                        <option value="Berhalangan">Berhalangan</option>
+                                        <option value="Tentatif">Tentatif</option>
+                                    </select>
+                                    <span class="error form-error" id="err-r-status_kehadiran"></span>
+                                </div>
+
+                                <div class="baris-aksi">
+                                    <button type="submit" class="btn-submit-gold">Simpan Perubahan</button>
+                                    <button type="button" class="topbar-btn" id="btn-batal-rsvp">Batal</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+            </section>
+        </div>
+
     </main>
 
-    <!-- Pindah-pindah layer (dimuat duluan) lalu logika utama -->
+    <!-- layers.js dimuat duluan, lalu isi undangan dari database, admin, dan logika utama -->
     <script type="module" src="js/layers.js"></script>
-    <!-- Script utama frontend -->
+    <script type="module" src="js/undangan.js"></script>
+    <script type="module" src="js/admin.js"></script>
     <script type="module" src="js/app.js"></script>
 
 </body>

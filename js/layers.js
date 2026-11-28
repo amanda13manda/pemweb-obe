@@ -1,9 +1,12 @@
-// Atur perpindahan antar layer undangan (1 = beranda, 2 = informasi + rundown, 3 = RSVP + tamu + bantuan)
+// js/layers.js
+// Atur perpindahan antar layer:
+// layer-1 = beranda, layer-2 = informasi + rundown, layer-3 = RSVP + tamu + bantuan,
+// layer-admin = halaman admin
 
 const layers = document.querySelectorAll('.layer');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function showLayer(id, sectionId) {
+export function showLayer(id, sectionId) {
     const target = document.getElementById(id);
     if (!target) return;
 
