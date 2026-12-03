@@ -217,3 +217,20 @@ Sistem pada aplikasi ini menggunakan 3 interaksi utama berbasis DOM Events:
 4. **Proteksi Endpoint & Penyesuaian Antarmuka (`api/tamu.php`, `api/kegiatan.php` & `js/admin.js`):**
    - Membatasi operasi `POST` dan `DELETE` kegiatan/tamu hanya untuk peran `admin`, mengizinkan pembaruan data tamu (`PUT`) bagi `admin` dan `petugas`, serta membatasi peran `viewer` pada akses baca (`GET`).
    - Menyesuaikan visibilitas tombol aksi di frontend sesuai peran aktif tanpa mengandalkan penyembunyian UI sebagai satu-satunya mekanisme keamanan.
+---
+
+## Dokumentasi Security Review & Remediation (Pertemuan 13)
+- **Branch Kerja:** `security-review`
+- **Target / Komponen Terkait:** `api/_inti.php`, `data/seed_users.php`, `composer.json`, `composer.lock`, `.env`, serta alur frontend & endpoint API (`api/auth.php`, `api/me.php`, `api/tamu.php`, `api/kegiatan.php`, `api/kalender.php`)
+
+### Implementasi Security Review, Audit Dependensi & Remediation:
+1. **OWASP / Security Checklist & Dependency Audit:**
+   - Memverifikasi penggunaan *prepared statements* pada query SQL, penggunaan `.textContent` pada manipulasi DOM frontend, respons `401` saat belum login / sesi tidak valid, serta respons `403` saat peran tidak berwenang (`viewer` mencoba `DELETE`).
+   - Melakukan audit dependensi secara manual pada `composer.json` dan `composer.lock` (karena `composer audit` tidak tersedia pada lingkungan Composer lokal), mengonfirmasi paket `vlucas/phpdotenv` (`^5.8` / `v5.8.0`) berstatus `stable` tanpa `packages-dev` tambahan.
+2. **Temuan T-01 (`data/seed_users.php` — Kredensial Default & Konteks CLI):**
+   - Menambahkan pengecekan `if (PHP_SAPI !== 'cli')` untuk menghentikan eksekusi di luar CLI (dengan `http_response_code(403)` sebagai pelengkap non-CLI) serta mengambil password seeder dari *environment variable* (`SEED_ADMIN_PASSWORD`, `SEED_PETUGAS_PASSWORD`, `SEED_VIEWER_PASSWORD`) dengan *fallback* khusus pengujian lokal.
+3. **Temuan T-02 (`api/_inti.php` — Baseline HTTP Security Headers):**
+   - Menambahkan header `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, dan `Referrer-Policy: strict-origin-when-cross-origin` di dalam blok `if (!headers_sent())` sebelum pemrosesan sesi/request.
+4. **Retest & Risiko Residual:**
+   - Memverifikasi eksekusi `php data/seed_users.php` via Cmder berjalan lancar (`Lewati (sudah ada)` untuk akun yang sudah terdaftar) dan memverifikasi kemunculan ketiga *response headers* di DevTools ke Network (`tamu.php?limit=10&page=1`) saat aplikasi berjalan normal.
+   - Mencatat risiko residual: *fallback* password lokal pada seeder hanya untuk pengembangan lokal, header lanjutan seperti CSP/HSTS perlu disesuaikan untuk *production* HTTPS, dan permintaan `favicon.ico` sempat tercatat `404` saat pengujian lokal.

@@ -174,3 +174,17 @@ Digunakan sebagai dokumentasi hasil praktikum.
 * **Pengujian Hashing & Kredensial:** Memverifikasi hasil *seeding* akun (`admin`, `petugas`, `viewer`) pada tabel `users` di database `pemweb_obe` untuk memastikan kolom `password_hash` tersimpan dalam bentuk terenkripsi.
 * **Pengujian Perbedaan Status `401` dan `403`:** Memverifikasi langsung melalui *Browser*, *DevTools Network*, dan *DevTools Console* bahwa akses tanpa login ke `/api/me.php` maupun `api/tamu.php` menghasilkan `401` (`BELUM_LOGIN`), sedangkan permintaan `DELETE` oleh akun `viewer` ditolak server dengan status `403` (`AKSES_DITOLAK`).
 * **Penyimpanan Commit:** Memastikan seluruh pembaruan backend (`api/auth.php`, `api/_inti.php`, `api/me.php`, `api/tamu.php`, `api/kegiatan.php`), *seed script*, dan dokumentasi tercatat rapi di repositori Git lokal.
+---
+
+## Pertemuan 13 - SECURITY REVIEW DAN REMEDIATION
+* **Tanggal:** 2-4 Desember 2026
+
+### 1. Analisis Kebutuhan & Perancangan Perbaikan
+* **Security Review & Dependency Audit:** Membantu menyusun struktur pemeriksaan keamanan (SQLi/`prepare`, XSS/`textContent`, `401`/`403`, `.env`, dan audit manual `composer.json` & `composer.lock` untuk `vlucas/phpdotenv` v5.8.0).
+* **Perumusan Temuan Nyata (`T-01` & `T-02`):** Membantu merancang perbaikan pada `data/seed_users.php` (pengecekan `PHP_SAPI !== 'cli'` dan pembacaan password dari *environment variable* dengan *fallback* lokal) serta `api/_inti.php` (penambahan `X-Content-Type-Options`, `X-Frame-Options`, dan `Referrer-Policy` lewat `if (!headers_sent())`).
+* **Dokumentasi Before–After, Risiko Residual & Refleksi:** Membantu merapikan narasi temuan, daftar bukti *before–after* dan *retest*, catatan risiko residual, serta kerangka refleksi mahasiswa untuk laporan OBE.
+
+### 2. Verifikasi dan Pengujian
+* **Verifikasi Kode & CLI (`T-01`):** Memeriksa langsung penempatan kode di VS Code dan menjalankan `php data/seed_users.php` melalui terminal Cmder Laragon pada branch `security-review` untuk memastikan skrip berjalan tanpa error.
+* **Verifikasi Browser & Headers (`T-02` & Access Control):** Memverifikasi status `401`/`403` di DevTools Console serta mengecek `Response Headers` pada DevTools Network (`tamu.php?limit=10&page=1`) setelah login admin untuk memastikan header keamanan terkirim dan fitur aplikasi tetap berjalan normal.
+* **Penyimpanan Commit:** Memastikan perubahan kode, dokumentasi OBE, `README.md`, dan `AI_USAGE_LOG.md` tercatat rapi di repositori Git pada branch `security-review`.

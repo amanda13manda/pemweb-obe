@@ -8,23 +8,32 @@ require_once dirname(__DIR__) . '/config/database.php';
 
 $pdo = db();
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Skrip seeding hanya boleh dijalankan melalui CLI.\n");
+}
+
+$adminPass   = getenv('SEED_ADMIN_PASSWORD') ?: 'AdminHMTK#2026';
+$petugasPass = getenv('SEED_PETUGAS_PASSWORD') ?: 'PetugasHMTK#2026';
+$viewerPass  = getenv('SEED_VIEWER_PASSWORD') ?: 'ViewerHMTK#2026';
+
 $akunAwal = [
     [
         'nama' => 'Admin HMTK',
         'email' => 'admin@hmtk.local',
-        'password' => 'AdminHMTK#2026',
+        'password' => $adminPass,
         'role' => 'admin',
     ],
     [
         'nama' => 'Petugas Registrasi',
         'email' => 'petugas@hmtk.local',
-        'password' => 'PetugasHMTK#2026',
+        'password' => $petugasPass,
         'role' => 'petugas',
     ],
     [
         'nama' => 'Viewer Panitia',
         'email' => 'viewer@hmtk.local',
-        'password' => 'ViewerHMTK#2026',
+        'password' => $viewerPass,
         'role' => 'viewer',
     ],
 ];

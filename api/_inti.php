@@ -6,6 +6,11 @@ declare(strict_types=1);
 
 ini_set('display_errors', '0'); // error PHP jangan ikut tampil di response, cukup masuk log
 header('Content-Type: application/json; charset=utf-8');
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
 
 const STATUS_KEHADIRAN = ['Akan Hadir', 'Berhalangan', 'Tentatif'];
 const MAKS_PAX = 5;
