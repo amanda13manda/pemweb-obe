@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS kegiatan (
     waktu_mulai TIME NOT NULL,
     waktu_selesai TIME NULL,
     tempat VARCHAR(150) NOT NULL,
+    kata_pengantar VARCHAR(500) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_kegiatan_tanggal (tanggal)

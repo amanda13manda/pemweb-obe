@@ -6,6 +6,7 @@ declare(strict_types=1);
 //   GET                -> daftar semua kegiatan
 //   GET    ?id=        -> satu kegiatan + rundown
 //   GET    ?kode=      -> satu kegiatan + rundown, dipakai halaman undangan yang dibuka tamu
+//                         (status hadir hanya ikut kalau yang membuka admin/petugas)
 //   POST               -> buat kegiatan baru
 //   PUT    ?id=        -> ubah kegiatan
 //   DELETE ?id=        -> hapus kegiatan
@@ -24,6 +25,7 @@ function validasiKegiatan(array $input): array
         'waktu_mulai' => teks($input, 'waktu_mulai'),
         'waktu_selesai' => teks($input, 'waktu_selesai'),
         'tempat' => teks($input, 'tempat'),
+        'kata_pengantar' => teks($input, 'kata_pengantar'), // BARU: kalimat di kartu ajakan, boleh kosong
     ];
 
     if (!panjangWajar($d['nama_tamu'], 3, 100)) {
@@ -47,6 +49,10 @@ function validasiKegiatan(array $input): array
     }
     if (!panjangWajar($d['tempat'], 3, 150)) {
         $err['tempat'] = 'Tempat diisi 3 sampai 150 karakter.';
+    }
+    // BARU: kata pengantar boleh kosong (nanti dipakai teks bawaan), maksimal 500 karakter
+    if ($d['kata_pengantar'] !== '' && !panjangWajar($d['kata_pengantar'], 5, 500)) {
+        $err['kata_pengantar'] = 'Kata pengantar diisi 5 sampai 500 karakter, atau kosongkan untuk teks bawaan.';
     }
 
     // rundown: minimal 1 baris, maksimal 20
@@ -101,7 +107,7 @@ function rapikanKegiatan(array $row): array
 // ambil satu kegiatan lengkap dengan rundown-nya, null kalau tidak ada
 function ambilKegiatan(PDO $pdo, string $kolom, string|int $nilai): ?array
 {
-    $sql = 'SELECT id, kode, nama_kegiatan, nama_tamu, tanggal, waktu_mulai, waktu_selesai, tempat
+    $sql = 'SELECT id, kode, nama_kegiatan, nama_tamu, tanggal, waktu_mulai, waktu_selesai, tempat, kata_pengantar, hadir_at, hadir_oleh
             FROM kegiatan WHERE ' . ($kolom === 'kode' ? 'kode' : 'id') . ' = :nilai';
     $stmt = $pdo->prepare($sql);
     $stmt->execute(['nilai' => $nilai]);
@@ -132,6 +138,11 @@ if ($method === 'GET') {
         if ($data === null) {
             kirimError(404, 'TIDAK_DITEMUKAN', 'Undangan tidak ditemukan.');
         }
+        // status check-in hanya untuk admin/petugas, tamu biasa tidak perlu tahu
+        $user = penggunaAktif();
+        if ($user === null || !in_array($user['role'], ['admin', 'petugas'], true)) {
+            unset($data['hadir_at'], $data['hadir_oleh']);
+        }
         kirim(200, ['data' => $data]);
     }
 
@@ -146,7 +157,8 @@ if ($method === 'GET') {
     }
 
     $rows = $pdo->query(
-        'SELECT k.id, k.kode, k.nama_kegiatan, k.nama_tamu, k.tanggal, k.waktu_mulai, k.waktu_selesai, k.tempat,
+        'SELECT k.id, k.kode, k.nama_kegiatan, k.nama_tamu, k.tanggal, k.waktu_mulai, k.waktu_selesai, k.tempat, k.kata_pengantar,
+                k.hadir_at, k.hadir_oleh,
                 (SELECT COUNT(*) FROM tamu_undangan t WHERE t.kegiatan_id = k.id) AS jumlah_tamu
          FROM kegiatan k
          ORDER BY k.tanggal DESC, k.id DESC'
@@ -164,8 +176,8 @@ if ($method === 'POST') {
     $pdo->beginTransaction();
     try {
         $stmt = $pdo->prepare(
-            'INSERT INTO kegiatan (kode, nama_kegiatan, nama_tamu, tanggal, waktu_mulai, waktu_selesai, tempat)
-             VALUES (:kode, :nama_kegiatan, :nama_tamu, :tanggal, :waktu_mulai, :waktu_selesai, :tempat)'
+            'INSERT INTO kegiatan (kode, nama_kegiatan, nama_tamu, tanggal, waktu_mulai, waktu_selesai, tempat, kata_pengantar)
+             VALUES (:kode, :nama_kegiatan, :nama_tamu, :tanggal, :waktu_mulai, :waktu_selesai, :tempat, :kata_pengantar)'
         );
         $stmt->execute([
             'kode' => $kode,
@@ -175,6 +187,7 @@ if ($method === 'POST') {
             'waktu_mulai' => $d['waktu_mulai'],
             'waktu_selesai' => $d['waktu_selesai'] === '' ? null : $d['waktu_selesai'],
             'tempat' => $d['tempat'],
+            'kata_pengantar' => $d['kata_pengantar'] === '' ? null : $d['kata_pengantar'], // BARU
         ]);
         $baruId = (int) $pdo->lastInsertId();
         simpanRundown($pdo, $baruId, $d['rundown']);
@@ -207,7 +220,8 @@ if ($method === 'PUT') {
         $stmt = $pdo->prepare(
             'UPDATE kegiatan
              SET nama_kegiatan = :nama_kegiatan, nama_tamu = :nama_tamu, tanggal = :tanggal,
-                 waktu_mulai = :waktu_mulai, waktu_selesai = :waktu_selesai, tempat = :tempat
+                 waktu_mulai = :waktu_mulai, waktu_selesai = :waktu_selesai, tempat = :tempat,
+                 kata_pengantar = :kata_pengantar
              WHERE id = :id'
         );
         $stmt->execute([
@@ -217,6 +231,7 @@ if ($method === 'PUT') {
             'waktu_mulai' => $d['waktu_mulai'],
             'waktu_selesai' => $d['waktu_selesai'] === '' ? null : $d['waktu_selesai'],
             'tempat' => $d['tempat'],
+            'kata_pengantar' => $d['kata_pengantar'] === '' ? null : $d['kata_pengantar'], // BARU
             'id' => $id,
         ]);
 

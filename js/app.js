@@ -63,7 +63,7 @@ function validateForm(data) {
     }
 
     const statusKehadiran = String(data.get('status_kehadiran') ?? '').trim();
-    const opsiSah = ['Akan Hadir', 'Berhalangan', 'Tentatif'];
+    const opsiSah = ['Akan Hadir', 'Berhalangan'];
 
     if (statusKehadiran === '') {
         errors.status_kehadiran = 'Silakan pilih status kehadiran terlebih dahulu.';

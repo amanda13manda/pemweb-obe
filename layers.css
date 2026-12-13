@@ -27,8 +27,21 @@
 /* tombol +Undangan di pojok kanan atas beranda */
 .beranda-topbar {
     position: absolute;
-    top: 1rem;
-    right: 1.2rem;
+    top: 1.5rem;
+    right: 1.5rem;
+}
+
+/* tombol di atas latar navy: garis krem */
+.beranda-topbar .topbar-btn {
+    border-color: var(--on-navy);
+    color: var(--on-navy);
+    background: transparent;
+}
+
+.beranda-topbar .topbar-btn:hover,
+.beranda-topbar .topbar-btn:focus-visible {
+    background: var(--on-navy);
+    color: #1f3a56;
 }
 
 .undangan-status {
@@ -49,8 +62,29 @@ button.btn-open-invitation {
 /* bar menu di atas layer 2 & 3 */
 .layer-topbar {
     display: flex;
-    justify-content: flex-end;
-    padding: 0.9rem 1.2rem 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem max(1.5rem, calc((100% - 68rem) / 2));
+    background: var(--bar);
+    border-bottom: 1px solid var(--garis);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+/* logo dan nama di kiri menu atas (tanpa menambah HTML) */
+.layer-topbar::before {
+    content: "Undangan HMTK";
+    padding-left: 3rem;
+    min-height: 2.4rem;
+    display: flex;
+    align-items: center;
+    background: url("logo-hmtk.png") left center / 2.4rem 2.4rem no-repeat;
+    font-family: var(--font-fineday);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--blue-accent);
 }
 
 .topbar-nav {
@@ -68,21 +102,21 @@ button.btn-open-invitation {
     font-weight: 600;
     padding: 0.45rem 0.95rem;
     border-radius: 999px;
-    border: 1.5px solid var(--blue-accent, #1f3a6e);
+    border: 1.5px solid var(--blue-accent);
     background: transparent;
-    color: var(--blue-accent, #1f3a6e);
+    color: var(--blue-accent);
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
 }
 
 .topbar-btn:hover,
 .topbar-btn:focus-visible {
-    background: var(--blue-accent, #1f3a6e);
-    color: #fff;
+    background: var(--blue-accent);
+    color: var(--on-accent);
 }
 
 .topbar-btn:focus-visible {
-    outline: 3px solid #111;
+    outline: 3px solid var(--gold-accent);
     outline-offset: 2px;
 }
 
@@ -97,7 +131,8 @@ button.btn-open-invitation {
 
 /* versi tombol yang punya latar sendiri (dipakai di atas background biru) */
 .topbar-btn-solid {
-    background: #f5ecdc;
+    background: var(--creme-bg);
+    color: #1f3a56;
 }
 
 /* tombol lanjut di bawah rundown */
@@ -122,16 +157,16 @@ button.btn-open-invitation {
     padding: 0.4rem 0.9rem;
     margin: 0 0.15rem;
     border-radius: 999px;
-    border: 1.5px solid var(--blue-accent, #4f7b9d);
+    border: 1.5px solid var(--blue-accent);
     background: transparent;
-    color: var(--blue-accent, #4f7b9d);
+    color: var(--blue-accent);
     cursor: pointer;
 }
 
 /* yang sedang dipilih */
 .btn-filter[aria-pressed="true"] {
-    background: var(--blue-accent, #4f7b9d);
-    color: #fff;
+    background: var(--blue-accent);
+    color: var(--on-accent);
 }
 
 /* ringkasan dan pagination daftar tamu */
@@ -154,8 +189,28 @@ button.btn-open-invitation {
 /* ---------- halaman admin ---------- */
 
 .content-admin {
-    max-width: 52rem;
+    max-width: 68rem;
     width: 100%;
+}
+
+/* form di halaman admin: lebih lebar, dua kolom di layar lebar */
+.content-admin .rsvp-form {
+    max-width: none;
+}
+
+@media (min-width: 56rem) {
+    #form-undangan {
+        grid-template-columns: 1fr 1fr;
+        display: grid;
+        gap: 1.3rem 1.8rem;
+    }
+
+    /* kolom yang butuh lebar penuh */
+    #form-undangan .fieldset-rundown,
+    #form-undangan .baris-aksi,
+    #form-undangan .form-group-line:has(textarea) {
+        grid-column: 1 / -1;
+    }
 }
 
 .admin-catatan {
@@ -173,8 +228,8 @@ button.btn-open-invitation {
 }
 
 .tab-admin .tab-aktif {
-    background: var(--blue-accent, #1f3a6e);
-    color: #fff;
+    background: var(--blue-accent);
+    color: var(--on-accent);
 }
 
 .panel-admin[hidden] {
@@ -198,8 +253,8 @@ button.btn-open-invitation {
 
 /* rundown di form admin */
 .fieldset-rundown {
-    border: 1.5px solid var(--blue-accent, #1f3a6e);
-    border-radius: 8px;
+    border: 1.5px solid var(--garis);
+    border-radius: 12px;
     padding: 0.8rem 1rem 1rem;
     margin: 1rem 0;
 }
@@ -221,7 +276,9 @@ button.btn-open-invitation {
     min-width: 0;
     padding: 0.5rem;
     border-radius: 5px;
-    border: 1px solid #ccc;
+    border: 1.5px solid var(--garis);
+    background: var(--creme-bg);
+    color: var(--teks-isi);
     font-family: inherit;
 }
 
@@ -236,14 +293,15 @@ button.btn-open-invitation {
 .grid-admin {
     display: grid;
     gap: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
 }
 
 .kartu-admin {
     padding: 1rem;
-    border: 1.5px solid var(--blue-accent, #1f3a6e);
-    border-radius: 10px;
-    background: #fff;
-    color: #1f2937;
+    border: 1.5px solid var(--garis);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--teks-isi);
 }
 
 .kartu-admin h3 {
@@ -259,7 +317,7 @@ button.btn-open-invitation {
 .teks-link {
     word-break: break-all;
     font-size: 0.8rem;
-    color: #555;
+    color: var(--steel);
 }
 
 /* kalender */
@@ -290,23 +348,24 @@ button.btn-open-invitation {
 .kal-hari {
     font-family: inherit;
     padding: 0.6rem 0;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: #fff;
-    color: #1f2937;
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--teks-isi);
     cursor: pointer;
 }
 
 .kal-hari:hover,
 .kal-hari:focus-visible {
-    border-color: var(--blue-accent, #1f3a6e);
-    outline: 2px solid var(--blue-accent, #1f3a6e);
+    border-color: var(--blue-accent);
+    outline: 2px solid var(--blue-accent);
 }
 
 /* tanggal yang ada kegiatan: warna + tanda titik (tidak hanya mengandalkan warna) */
 .kal-hari.ada-acara {
     background: #f5a623;
     border-color: #c17d0b;
+    color: #1f3a56;
     font-weight: 700;
     position: relative;
 }
@@ -338,7 +397,9 @@ button.btn-open-invitation {
     width: 100%;
     padding: 0.5rem;
     border-radius: 5px;
-    border: 1px solid #ccc;
+    border: 1.5px solid var(--garis);
+    background: var(--surface);
+    color: var(--teks-isi);
     font-family: inherit;
 }
 
@@ -350,28 +411,183 @@ button.btn-open-invitation {
 .tabel-admin {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
-    color: #1f2937;
+    background: var(--surface);
+    color: var(--teks-isi);
     font-size: 0.88rem;
 }
 
 .tabel-admin th,
 .tabel-admin td {
     padding: 0.55rem 0.7rem;
-    border: 1px solid #d5d5d5;
+    border: 1px solid var(--garis);
     text-align: left;
 }
 
 .tabel-admin th {
-    background: var(--blue-accent, #1f3a6e);
-    color: #fff;
+    background: var(--blue-bg);
+    color: var(--on-navy);
 }
 
-/* di HP, menu rata tengah biar nggak mepet */
-@media (max-width: 40rem) {
-    .layer-topbar { justify-content: center; }
+/* kotak pengganti QR di beranda biasa (tanpa ?u=kode) */
+.qr-kosong {
+    width: 110px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem;
+    border: 2px dashed #9aa7b8;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #64748b;
+}
+
+/* halaman Scan QR */
+.scan-kotak {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.8rem;
+}
+
+.scan-kotak video {
+    width: 100%;
+    max-width: 22rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #000;
+}
+
+.scan-kotak video[hidden] {
+    display: none;
+}
+
+.scan-aksi {
+    justify-content: center;
+}
+
+.scan-hasil {
+    margin-top: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    text-align: center;
+    background: var(--surface);
+    color: var(--teks-isi);
+    border: 2px solid #1f7a3d;
+}
+
+.scan-hasil.peringatan {
+    border-color: #c17d0b;
+}
+
+.scan-hasil-nama {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+/* panel check-in petugas (halaman tamu, hanya muncul untuk admin/petugas) */
+.panel-petugas {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--teks-isi);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.panel-petugas-judul {
+    font-weight: 800;
+    margin-bottom: 0.3rem;
+}
+
+.panel-petugas .topbar-btn {
+    margin-top: 0.5rem;
+}
+
+#petugas-status {
+    margin-top: 0.4rem;
+    font-weight: 600;
+}
+
+/* status check-in di kartu Daftar Undangan */
+.status-hadir {
+    font-weight: 700;
+    color: #8a1f1f;
+}
+
+.status-hadir.sudah {
+    color: #1f7a3d;
+}
+
+/* tombol hamburger: disembunyikan di layar lebar */
+.menu-wadah {
+    position: relative;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+/* di HP dan tablet (lebar 56rem / sekitar 900px ke bawah), semua pilihan dilipat ke tombol hamburger */
+@media (max-width: 56rem) {
+    .layer-topbar { justify-content: space-between; }
     .topbar-nav   { justify-content: center; }
 
+    .menu-toggle {
+        display: inline-block;
+    }
+
+    .menu-wadah .topbar-nav,
+    .menu-wadah .tab-admin {
+        display: none;
+    }
+
+    .menu-wadah .topbar-nav.terbuka,
+    .menu-wadah .tab-admin.terbuka {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        position: absolute;
+        top: calc(100% + 0.4rem);
+        right: 0;
+        z-index: 50;
+        min-width: 13rem;
+        margin: 0;
+        padding: 0.6rem;
+        background: var(--bar);
+        border: 1.5px solid var(--blue-accent);
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .menu-wadah .tab-admin.terbuka {
+        left: 0;
+    }
+
+    .menu-wadah .topbar-btn {
+        text-align: left;
+    }
+
+    .menu-wadah .menu-toggle {
+        text-align: center;
+    }
+
+    /* menu admin: tombol Menu selebar halaman */
+    .menu-wadah:has(.tab-admin) {
+        margin-bottom: 1rem;
+    }
+
+    .menu-wadah:has(.tab-admin) .menu-toggle {
+        width: 100%;
+    }
+}
+
+/* form rundown di HP: satu kolom */
+@media (max-width: 40rem) {
     .rundown-baris {
         grid-template-columns: 1fr;
     }
@@ -413,3 +629,12 @@ button.btn-open-invitation {
     opacity: 0.6;
     cursor: wait;
 }
+
+/* ---------- mode gelap: warna pesan dibuat lebih terang ---------- */
+[data-theme="dark"] .status-pesan[data-jenis="error"]  { color: #ff8a8a; }
+[data-theme="dark"] .status-pesan[data-jenis="sukses"] { color: #7fd89b; }
+[data-theme="dark"] .form-error { color: #ff8a8a; }
+[data-theme="dark"] .konfirmasi-teks,
+[data-theme="dark"] .status-hadir { color: #ff8a8a; }
+[data-theme="dark"] .status-hadir.sudah { color: #7fd89b; }
+[data-theme="dark"] .qr-kosong { color: #475569; background: #fff; }

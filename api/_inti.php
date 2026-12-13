@@ -12,7 +12,7 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
-const STATUS_KEHADIRAN = ['Akan Hadir', 'Berhalangan', 'Tentatif'];
+const STATUS_KEHADIRAN = ['Akan Hadir', 'Berhalangan'];
 const MAKS_PAX = 5;
 
 // Dilempar kalau input gagal validasi, nanti jadi response 422

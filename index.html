@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Undangan digital dan presensi kegiatan HMTK berbasis QR Code">
     <title>Undangan HMTK</title>
-    <link rel="stylesheet" href="style.css?v=4">
-    <link rel="stylesheet" href="layers.css?v=7">
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="layers.css?v=9">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,8 @@
                 </div>
 
                 <div class="content-center hero-content">
+                    <!-- BARU: teks kecil di atas judul -->
+                    <p class="hero-eyebrow" id="hero-kegiatan">SEMINAR HMTK</p>
                     <h1 class="title-fineday">Undangan HMTK</h1>
 
                     <div class="logo-circle">
@@ -38,11 +40,20 @@
                         <div class="qr-card-inner">
                             <p class="qr-label">Kepada:</p>
                             <h3 class="qr-guest-name">Nama Tamu</h3>
-                            <img src="qr-tamu.png" alt="QR Code undangan untuk tamu" width="110" class="qr-code-img">
+                            <div class="qr-code-img qr-kosong" role="img" aria-label="QR Code muncul di link undangan tamu">QR muncul di link undangan tamu</div>
+                            <p class="qr-catatan">Tunjukkan QR Code ini saat registrasi</p>
                         </div>
                     </div>
 
                     <button type="button" class="btn-open-invitation" data-goto="layer-2">Open Invitation</button>
+
+                    <!-- Panel petugas: hanya tampil kalau yang membuka link sudah login sebagai admin/petugas -->
+                    <section id="panel-petugas" class="panel-petugas" aria-label="Check-in tamu" hidden>
+                        <p class="panel-petugas-judul">Check-in Petugas</p>
+                        <p id="petugas-info"></p>
+                        <button type="button" id="btn-tandai-hadir" class="topbar-btn topbar-btn-solid">Tandai Hadir</button>
+                        <p id="petugas-status" role="status" aria-live="polite"></p>
+                    </section>
 
                     <!-- muncul kalau kode undangan di link salah -->
                     <p id="undangan-status" class="undangan-status" role="alert" hidden></p>
@@ -70,27 +81,25 @@
                     <h2 class="title-cooper-blue">INFORMASI KEGIATAN</h2>
 
                     <div class="ticket-box">
-                        <p>
-                            Dengan hormat,<br>
-                            Kami mengundang rekan-rekan untuk hadir di <span id="nama-kegiatan">Seminar HMTK</span> yang akan dilaksanakan pada:
-                        </p>
+                        <!-- id kata-pengantar: teksnya diisi undangan.js dari kolom kata_pengantar -->
+                        <p id="kata-pengantar" style="white-space: pre-line;">Dengan hormat, kami mengundang rekan-rekan untuk hadir di Seminar HMTK yang akan dilaksanakan pada:</p>
                     </div>
 
                     <div class="info-grid-cards">
                         <div class="card-outline">
                             <h3 class="card-head-gold">Hari/Tanggal</h3>
                             <p class="card-desc-blue" id="info-tanggal">Minggu, 13 September 2026</p>
-                            <span class="ribbon-decor" aria-hidden="true">🎗️</span>
+                            <span class="ribbon-decor" aria-hidden="true">📅</span>
                         </div>
                         <div class="card-outline">
                             <h3 class="card-head-gold">Waktu</h3>
                             <p class="card-desc-blue" id="info-waktu">09.00 WITA – Selesai</p>
-                            <span class="ribbon-decor" aria-hidden="true">🎗️</span>
+                            <span class="ribbon-decor" aria-hidden="true">🕐</span>
                         </div>
                         <div class="card-outline">
                             <h3 class="card-head-gold">Tempat</h3>
                             <p class="card-desc-blue" id="info-tempat">Ruangan Auditorium Lt. 4 Gedung Rektorat UBT</p>
-                            <span class="ribbon-decor" aria-hidden="true">🎗️</span>
+                            <span class="ribbon-decor" aria-hidden="true">📍</span>
                         </div>
                     </div>
                 </div>
@@ -167,7 +176,6 @@
                                 <option value="">-- Pilih Status --</option>
                                 <option value="Akan Hadir">Akan Hadir</option>
                                 <option value="Berhalangan">Berhalangan</option>
-                                <option value="Tentatif">Tentatif</option>
                             </select>
                             <span class="error form-error" id="error-status_kehadiran"></span>
                         </div>
@@ -235,7 +243,6 @@
                     <div id="konten-admin-terautentikasi" hidden>
                         <div class="baris-aksi" id="info-sesi-admin">
                             <span id="label-user-aktif"></span>
-                            <button type="button" class="topbar-btn" id="btn-logout-admin">Logout</button>
                         </div>
 
                         <nav class="tab-admin" aria-label="Menu halaman admin">
@@ -243,6 +250,8 @@
                             <button type="button" class="topbar-btn" data-tab="panel-daftar" aria-pressed="false">Daftar Undangan</button>
                             <button type="button" class="topbar-btn" data-tab="panel-kalender" aria-pressed="false">Kalender Kegiatan</button>
                             <button type="button" class="topbar-btn" data-tab="panel-rsvp" aria-pressed="false">Kelola RSVP</button>
+                            <button type="button" class="topbar-btn" data-tab="panel-scan" aria-pressed="false">Scan QR</button>
+                            <button type="button" class="topbar-btn" id="btn-logout-admin">Logout</button>
                         </nav>
 
                         <p id="admin-status" class="status-pesan" role="status" aria-live="polite"></p>
@@ -288,6 +297,15 @@
                                     <label for="u-tempat">TEMPAT</label>
                                     <input type="text" id="u-tempat" name="tempat" aria-describedby="err-u-tempat">
                                     <span class="error form-error" id="err-u-tempat"></span>
+                                </div>
+
+                                <!-- BARU: kalimat di kartu ajakan halaman Informasi Acara -->
+                                <div class="form-group-line">
+                                    <label for="u-kata_pengantar">KATA PENGANTAR UNDANGAN</label>
+                                    <textarea id="u-kata_pengantar" name="kata_pengantar" rows="4" maxlength="500" aria-describedby="err-u-kata_pengantar"></textarea>
+                                    <small>Kosongkan untuk memakai teks bawaan.</small>
+                                    <button type="button" class="topbar-btn" id="btn-teks-bawaan">Kembalikan teks bawaan</button>
+                                    <span class="error form-error" id="err-u-kata_pengantar"></span>
                                 </div>
 
                                 <fieldset class="fieldset-rundown">
@@ -370,7 +388,6 @@
                                         <option value="">Semua status</option>
                                         <option value="Akan Hadir">Akan Hadir</option>
                                         <option value="Berhalangan">Berhalangan</option>
-                                        <option value="Tentatif">Tentatif</option>
                                     </select>
                                 </div>
                                 <div>
@@ -438,7 +455,6 @@
                                     <select id="r-status_kehadiran" name="status_kehadiran" aria-describedby="err-r-status_kehadiran">
                                         <option value="Akan Hadir">Akan Hadir</option>
                                         <option value="Berhalangan">Berhalangan</option>
-                                        <option value="Tentatif">Tentatif</option>
                                     </select>
                                     <span class="error form-error" id="err-r-status_kehadiran"></span>
                                 </div>
@@ -449,6 +465,24 @@
                                 </div>
                             </form>
                         </div>
+
+                        <!-- Panel 5: scan QR untuk check-in tamu (admin dan petugas) -->
+                        <div class="panel-admin" id="panel-scan" hidden>
+                            <h3>Scan QR Tamu</h3>
+                            <p class="admin-catatan">Arahkan kamera ke QR undangan tamu. Kehadiran dicatat otomatis.</p>
+
+                            <div class="scan-kotak">
+                                <video id="scan-video" playsinline muted hidden></video>
+                            </div>
+
+                            <div class="baris-aksi scan-aksi">
+                                <button type="button" class="btn-submit-gold" id="btn-scan-mulai">Mulai Kamera</button>
+                                <button type="button" class="topbar-btn" id="btn-scan-stop" hidden>Hentikan Kamera</button>
+                            </div>
+
+                            <p id="scan-status" class="status-pesan" role="status" aria-live="polite"></p>
+                            <div id="scan-hasil" class="scan-hasil" hidden></div>
+                        </div>
                     </div>
             </section>
         </div>
@@ -457,8 +491,10 @@
 
     <!-- layers.js dimuat duluan, lalu isi undangan dari database, admin, dan logika utama -->
     <script type="module" src="js/layers.js"></script>
+    <script type="module" src="js/menu.js"></script>
     <script type="module" src="js/undangan.js"></script>
     <script type="module" src="js/admin.js"></script>
+    <script type="module" src="js/scan.js"></script>
     <script type="module" src="js/app.js"></script>
 
 </body>

@@ -36,6 +36,11 @@ export function teksTanggal(tahun, bulan, hari) {
     return `${tahun}-${String(bulan + 1).padStart(2, '0')}-${String(hari).padStart(2, '0')}`;
 }
 
+// BARU: kalimat bawaan kartu ajakan, dipakai kalau kata pengantar dikosongkan admin
+export function teksPengantarBawaan(namaKegiatan) {
+    return `Dengan hormat, kami mengundang rekan-rekan untuk hadir di ${namaKegiatan || 'Seminar HMTK'} yang akan dilaksanakan pada:`;
+}
+
 // 09:00 -> 09.00
 export function titikJam(jam) {
     return jam.replace(':', '.');

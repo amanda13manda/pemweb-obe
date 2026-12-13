@@ -2,7 +2,7 @@
 // Halaman admin: autentikasi sesi, buat undangan, kalender kegiatan, dan kelola data RSVP tamu.
 
 import { panggilApi, buatUrl, kodeKegiatan } from './api.js';
-import { formatTanggal, teksTanggal, ringkasPresensi } from './utils.js';
+import { formatTanggal, teksTanggal, ringkasPresensi, teksPengantarBawaan } from './utils.js';
 
 // ---------- elemen ----------
 const tombolTambah = document.querySelector('#btn-tambah-undangan');
@@ -106,7 +106,7 @@ function buatTombol(label, aksi, id) {
 
 // Konfirmasi hapus di dalam halaman (bukan pop-up confirm).
 // Tombol aksi di kartu/baris disembunyikan, diganti pertanyaan + tombol "Ya, Hapus" dan "Batal".
-function mintaKonfirmasi(wadah, pertanyaan, saatYa) {
+function mintaKonfirmasi(wadah, pertanyaan, saatYa, labelYa = 'Ya, Hapus') {
     if (wadah.querySelector('.konfirmasi')) return; // sudah terbuka
 
     const tombolAsli = [...wadah.children];
@@ -123,7 +123,7 @@ function mintaKonfirmasi(wadah, pertanyaan, saatYa) {
     const tombolYa = document.createElement('button');
     tombolYa.type = 'button';
     tombolYa.className = 'topbar-btn btn-bahaya';
-    tombolYa.textContent = 'Ya, Hapus';
+    tombolYa.textContent = labelYa;
 
     const tombolBatal = document.createElement('button');
     tombolBatal.type = 'button';
@@ -159,6 +159,9 @@ function terapkanHakAksesRole(role) {
     const tabBuat = document.querySelector('[data-tab="panel-buat"]');
     if (tabBuat) tabBuat.hidden = !isAdmin;
 
+    const tabScan = document.querySelector('[data-tab="panel-scan"]');
+    if (tabScan) tabScan.hidden = !bisaEditTamu;
+
     const panelBuat = document.querySelector('#panel-buat');
     if (!isAdmin && panelBuat && !panelBuat.hidden) {
         gantiTab('panel-daftar');
@@ -170,7 +173,7 @@ function terapkanHakAksesRole(role) {
         btn.hidden = !isAdmin;
     });
 
-    daftarUndangan?.querySelectorAll('[data-aksi="edit-undangan"], [data-aksi="hapus-undangan"]').forEach(btn => {
+    daftarUndangan?.querySelectorAll('[data-aksi="edit-undangan"], [data-aksi="hapus-undangan"], [data-aksi="batal-checkin"]').forEach(btn => {
         btn.hidden = !isAdmin;
     });
 
@@ -396,6 +399,7 @@ function ambilDataUndangan() {
         waktu_mulai: el.waktu_mulai.value,
         waktu_selesai: el.waktu_selesai.value,
         tempat: el.tempat.value.trim(),
+        kata_pengantar: el.kata_pengantar.value.trim(), // BARU
         rundown,
     };
 }
@@ -410,6 +414,8 @@ function validasiUndangan(data) {
         errors.waktu_selesai = 'Jam selesai harus setelah jam mulai.';
     }
     if (data.tempat.length < 3) errors.tempat = 'Tempat minimal 3 karakter.';
+    // BARU: boleh kosong, kalau diisi minimal 5 karakter
+    if (data.kata_pengantar && data.kata_pengantar.length < 5) errors.kata_pengantar = 'Kata pengantar minimal 5 karakter, atau kosongkan.';
 
     if (data.rundown.length === 0) {
         errors.rundown = 'Tambahkan minimal 1 baris rundown.';
@@ -430,6 +436,12 @@ function resetFormUndangan() {
     tombolBatalEdit.hidden = true;
     tombolKosongkan.hidden = false;
 }
+
+// BARU: isi kolom kata pengantar dengan teks bawaan
+document.querySelector('#btn-teks-bawaan').addEventListener('click', () => {
+    const el = formUndangan.elements;
+    el.kata_pengantar.value = teksPengantarBawaan(el.nama_kegiatan.value.trim());
+});
 
 tombolBatalEdit.addEventListener('click', resetFormUndangan);
 tombolKosongkan.addEventListener('click', () => {
@@ -514,6 +526,13 @@ function renderKegiatan() {
         const info = document.createElement('p');
         info.textContent = `Untuk: ${item.nama_tamu} | ${formatTanggal(item.tanggal)} | ${item.jumlah_tamu} tamu konfirmasi`;
 
+        // status check-in (diisi petugas saat scan QR di lokasi acara)
+        const statusHadir = document.createElement('p');
+        statusHadir.className = item.hadir_at ? 'status-hadir sudah' : 'status-hadir';
+        statusHadir.textContent = item.hadir_at
+            ? `Hadir pukul ${item.hadir_at.slice(11, 16).replace(':', '.')} WITA (dicatat ${item.hadir_oleh ?? '-'})`
+            : 'Belum check-in';
+
         const link = document.createElement('p');
         link.className = 'teks-link';
         link.textContent = linkUndangan(item.kode);
@@ -525,8 +544,11 @@ function renderKegiatan() {
             buatTombol('Salin Link', 'salin-link', item.id),
             buatTombol('Hapus', 'hapus-undangan', item.id),
         );
+        if (item.hadir_at) {
+            aksi.append(buatTombol('Batalkan Check-in', 'batal-checkin', item.id));
+        }
 
-        kartu.append(judul, info, link, aksi);
+        kartu.append(judul, info, statusHadir, link, aksi);
         daftarUndangan.append(kartu);
     }
 
@@ -551,6 +573,23 @@ daftarUndangan.addEventListener('click', async event => {
 
     if (tombol.dataset.aksi === 'edit-undangan') {
         await mulaiEditUndangan(id);
+    }
+
+    if (tombol.dataset.aksi === 'batal-checkin' && item) {
+        mintaKonfirmasi(tombol.parentElement, `Batalkan check-in ${item.nama_tamu}?`, async () => {
+            try {
+                const hasil = await panggilApi(buatUrl('checkin.php', { kode: item.kode }), { method: 'DELETE' });
+                if (!hasil.ok) {
+                    pesan(hasil.error?.message ?? 'Gagal membatalkan check-in.', 'error');
+                } else {
+                    pesan('Check-in dibatalkan.', 'sukses');
+                }
+                await muatKegiatan();
+            } catch (error) {
+                pesanServerTidakAktif(error);
+                await muatKegiatan();
+            }
+        }, 'Ya, Batalkan');
     }
 
     if (tombol.dataset.aksi === 'hapus-undangan' && item) {
@@ -590,6 +629,7 @@ async function mulaiEditUndangan(id) {
         el.waktu_mulai.value = u.waktu_mulai;
         el.waktu_selesai.value = u.waktu_selesai ?? '';
         el.tempat.value = u.tempat;
+        el.kata_pengantar.value = u.kata_pengantar ?? ''; // BARU
 
         wadahRundown.replaceChildren();
         u.rundown.forEach(item => tambahBarisRundown(item.jam, item.acara));
@@ -879,7 +919,7 @@ async function muatTamu() {
         const ringkasan = ringkasPresensi(dataTamu);
         ringkasanRsvp.textContent =
             `Di halaman ini: ${ringkasan.totalOrangHadir} orang akan hadir, ` +
-            `${ringkasan.jumlahBerhalangan} tamu berhalangan, ${ringkasan.jumlahTentatif} tentatif.`;
+            `${ringkasan.jumlahBerhalangan} tamu berhalangan.`;
         btnPrevRsvp.disabled = halamanTamu <= 1;
         btnNextRsvp.disabled = halamanTamu >= totalHalamanTamu;
     } catch (error) {
@@ -994,7 +1034,7 @@ function validasiTamuEdit(data) {
     if (!Number.isInteger(data.jumlah_pax) || data.jumlah_pax < 1 || data.jumlah_pax > 5) {
         errors.jumlah_pax = 'Jumlah harus angka 1 sampai 5.';
     }
-    if (!['Akan Hadir', 'Berhalangan', 'Tentatif'].includes(data.status_kehadiran)) {
+    if (!['Akan Hadir', 'Berhalangan'].includes(data.status_kehadiran)) {
         errors.status_kehadiran = 'Pilih status kehadiran.';
     }
     return errors;
