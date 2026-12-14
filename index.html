@@ -6,7 +6,7 @@
     <meta name="description" content="Undangan digital dan presensi kegiatan HMTK berbasis QR Code">
     <title>Undangan HMTK</title>
     <link rel="stylesheet" href="style.css?v=6">
-    <link rel="stylesheet" href="layers.css?v=9">
+    <link rel="stylesheet" href="layers.css?v=10">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@
                     <h1 class="title-fineday">Undangan HMTK</h1>
 
                     <div class="logo-circle">
-                        <img src="logo-hmtk.png" alt="Logo HMTK" width="55">
+                        <img src="logo-hmtk.png" alt="Logo HMTK" width="55" height="55">
                     </div>
 
                     <div class="qr-card-outer">
@@ -469,7 +469,7 @@
                         <!-- Panel 5: scan QR untuk check-in tamu (admin dan petugas) -->
                         <div class="panel-admin" id="panel-scan" hidden>
                             <h3>Scan QR Tamu</h3>
-                            <p class="admin-catatan">Arahkan kamera ke QR undangan tamu. Kehadiran dicatat otomatis.</p>
+                            <p class="admin-catatan">Arahkan kamera ke QR undangan tamu, atau masukkan kode undangan secara manual jika kamera tidak tersedia.</p>
 
                             <div class="scan-kotak">
                                 <video id="scan-video" playsinline muted hidden></video>
@@ -479,6 +479,16 @@
                                 <button type="button" class="btn-submit-gold" id="btn-scan-mulai">Mulai Kamera</button>
                                 <button type="button" class="topbar-btn" id="btn-scan-stop" hidden>Hentikan Kamera</button>
                             </div>
+
+                            <form id="form-scan-manual" class="rsvp-form scan-manual-form" novalidate>
+                                <div class="form-group-line">
+                                    <label for="scan-kode-manual">INPUT MANUAL KODE / LINK UNDANGAN</label>
+                                    <input type="text" id="scan-kode-manual" name="kode_manual" placeholder="Contoh: 72e6815ac1 atau tempel link ?u=..." autocomplete="off">
+                                </div>
+                                <div class="baris-aksi scan-aksi">
+                                    <button type="submit" class="topbar-btn topbar-btn-solid">Catat Kehadiran Manual</button>
+                                </div>
+                            </form>
 
                             <p id="scan-status" class="status-pesan" role="status" aria-live="polite"></p>
                             <div id="scan-hasil" class="scan-hasil" hidden></div>

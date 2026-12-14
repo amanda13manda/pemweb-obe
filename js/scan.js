@@ -10,6 +10,8 @@ const tombolMulai = document.querySelector('#btn-scan-mulai');
 const tombolStop = document.querySelector('#btn-scan-stop');
 const elStatus = document.querySelector('#scan-status');
 const elHasil = document.querySelector('#scan-hasil');
+const formManual = document.querySelector('#form-scan-manual');
+const inputKodeManual = document.querySelector('#scan-kode-manual');
 
 let stream = null;
 let detector = null;
@@ -24,10 +26,14 @@ function setStatus(teks) {
 
 // Ambil kode 10 karakter dari isi QR. QR dari situs lain ditolak.
 function ambilKode(isiQr) {
+    const teks = String(isiQr ?? '').trim();
+    if (/^[a-f0-9]{10}$/i.test(teks)) {
+        return teks.toLowerCase();
+    }
     try {
-        const url = new URL(isiQr);
+        const url = new URL(teks);
         if (url.origin !== window.location.origin) return null;
-        const kode = url.searchParams.get('u') ?? '';
+        const kode = (url.searchParams.get('u') ?? '').toLowerCase();
         return /^[a-f0-9]{10}$/.test(kode) ? kode : null;
     } catch (error) {
         return null;
@@ -160,3 +166,22 @@ document.addEventListener('click', event => {
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) hentikanKamera();
 });
+
+if (formManual && inputKodeManual) {
+    formManual.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (sedangKirim) return;
+
+        const kode = ambilKode(inputKodeManual.value);
+        if (kode === null) {
+            elHasil.hidden = true;
+            setStatus('Masukkan 10 karakter kode undangan HMTK yang valid atau link undangan resmi.');
+            inputKodeManual.focus();
+            return;
+        }
+
+        setStatus('Memeriksa kode undangan...');
+        await kirimKode(kode);
+        inputKodeManual.value = '';
+    });
+}

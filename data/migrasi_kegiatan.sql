@@ -2,7 +2,7 @@
 -- Tambahan tabel untuk fitur admin (kegiatan, rundown, kalender).
 -- Jalankan SEKALI di HeidiSQL (tab Query), setelah tabel users, kategori_tamu, tamu_undangan ada.
 
-USE pemweb_obe;
+-- USE pemweb_obe;
 
 -- 1. Kegiatan / undangan. nama_tamu = tulisan "Kepada:" di halaman beranda
 CREATE TABLE IF NOT EXISTS kegiatan (

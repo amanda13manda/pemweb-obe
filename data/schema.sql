@@ -5,8 +5,8 @@
 --
 -- Cara pakai: HeidiSQL > tab Query > buka file ini > klik Jalankan (F9).
 
-CREATE DATABASE IF NOT EXISTS pemweb_obe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE pemweb_obe;
+-- CREATE DATABASE IF NOT EXISTS pemweb_obe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE pemweb_obe;
 
 -- 1. Akun panitia/admin (dipakai mulai Modul 12)
 CREATE TABLE IF NOT EXISTS users (
